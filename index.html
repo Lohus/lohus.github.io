@@ -1,10 +1,32 @@
+
+index.html
+100%
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#2563eb">
     <title>ЭБ 1365.2 - Тесты по электробезопасности</title>
+    <script>
+        // Применяем тему до первой отрисовки: сохранённый выбор или системная настройка
+        (function () {
+            try {
+                const saved = localStorage.getItem('theme');
+                const isDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.classList.toggle('dark', isDark);
+                document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+                const meta = document.querySelector('meta[name="theme-color"]');
+                if (meta) meta.setAttribute('content', isDark ? '#1e3a8a' : '#2563eb');
+            } catch (e) {}
+        })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
     <style>
         body { 
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
@@ -35,10 +57,6 @@
         .ticket-btn {
             transition: all 0.15s ease;
         }
-        .ticket-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        }
         .screen {
             display: none;
         }
@@ -46,68 +64,189 @@
             display: flex;
             flex-direction: column;
         }
+
+        /* === АДАПТИВНОСТЬ И ДОСТУПНОСТЬ === */
+        html {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+            background-color: #f3f4f6;
+            color-scheme: light;
+        }
+        html.dark {
+            background-color: #0b1220;
+            color-scheme: dark;
+        }
+        body {
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+            padding-bottom: env(safe-area-inset-bottom);
+            -webkit-tap-highlight-color: transparent;
+        }
+        button {
+            touch-action: manipulation;
+        }
+        button:focus-visible {
+            outline: 3px solid #93c5fd;
+            outline-offset: 2px;
+        }
+        html.dark button:focus-visible {
+            outline-color: #60a5fa;
+        }
+        #question-text,
+        .option-btn {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        .app-header {
+            padding-top: max(1rem, env(safe-area-inset-top)) !important;
+        }
+
+        /* === ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ === */
+        #theme-icon-sun {
+            display: none;
+        }
+        html.dark #theme-icon-sun {
+            display: block;
+        }
+        html.dark #theme-icon-moon {
+            display: none;
+        }
+        html.dark .option-btn {
+            border-color: #374151;
+        }
+        html.dark .option-btn.correct {
+            background-color: #064e3b !important;
+            border-color: #10b981 !important;
+            color: #d1fae5 !important;
+        }
+        html.dark .option-btn.wrong {
+            background-color: #7f1d1d !important;
+            border-color: #ef4444 !important;
+            color: #fecaca !important;
+        }
+
+        /* Эффект наведения только на устройствах с мышью */
+        @media (hover: hover) and (pointer: fine) {
+            .ticket-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            }
+        }
+
+        /* Уважение системной настройки «уменьшить движение» */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        /* Очень узкие экраны (например, 320 px) */
+        @media (max-width: 359px) {
+            .option-btn {
+                padding: 0.75rem !important;
+                font-size: 0.9375rem;
+            }
+            #question-text {
+                font-size: 1.0625rem;
+            }
+        }
+
+        /* Телефоны в альбомной ориентации */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .app-header {
+                padding-top: 0.5rem !important;
+                padding-bottom: 0.5rem !important;
+            }
+        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col max-w-2xl mx-auto bg-white shadow-2xl">
+<body class="flex flex-col w-full max-w-2xl md:max-w-3xl lg:max-w-5xl mx-auto bg-white dark:bg-gray-900 shadow-2xl dark:shadow-black/40">
 
     <!-- Header -->
-    <header class="p-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white flex justify-between items-center sticky top-0 z-10 shadow-lg">
-        <div class="flex items-center gap-3">
-            <button id="back-btn" class="hidden p-2 hover:bg-blue-500 rounded-full transition-colors">
+    <header class="app-header p-4 sm:px-6 lg:px-8 bg-blue-600 dark:bg-blue-900 text-white flex justify-between items-center gap-3 sticky top-0 z-10 shadow-lg">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+            <button id="back-btn" class="hidden p-2.5 -ml-1 hover:bg-blue-700 dark:hover:bg-blue-800 rounded-full transition-colors shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                 </svg>
             </button>
-            <div>
-                <h1 class="font-bold text-lg">ЭБ 1365.2</h1>
-                <p class="text-xs text-blue-100" id="subtitle">Электробезопасность IV группа</p>
+            <div class="min-w-0">
+                <h1 class="font-bold text-lg sm:text-xl leading-tight">ЭБ 1365.2</h1>
+                <p class="text-xs sm:text-sm text-blue-100 dark:text-blue-200 truncate" id="subtitle">Электробезопасность IV группа</p>
             </div>
         </div>
-        <div class="text-right">
-            <span id="progress-text" class="font-bold text-xl"></span>
+        <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+            <div class="text-right">
+                <span id="progress-text" class="font-bold text-lg sm:text-xl tabular-nums whitespace-nowrap"></span>
+            </div>
+            <button id="theme-toggle" type="button" class="p-3 -mr-1 rounded-full hover:bg-blue-700 dark:hover:bg-blue-800 transition-colors" aria-label="Включить тёмную тему" title="Включить тёмную тему">
+                <svg id="theme-icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 008.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                </svg>
+                <svg id="theme-icon-sun" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                </svg>
+            </button>
         </div>
     </header>
 
     <!-- Progress Bar -->
-    <div id="progress-bar-container" class="w-full bg-blue-200 h-1.5 hidden">
-        <div id="progress-bar" class="bg-green-500 h-1.5 transition-all duration-300" style="width: 0%"></div>
+    <div id="progress-bar-container" class="w-full bg-blue-200 dark:bg-blue-950 h-1.5 hidden">
+        <div id="progress-bar" class="bg-blue-500 dark:bg-blue-400 h-1.5 transition-all duration-300" style="width: 0%"></div>
     </div>
 
     <!-- Main Content -->
-    <main class="flex-1 overflow-y-auto">
+    <main class="flex-1 flex flex-col overflow-y-auto">
         
         <!-- Screen: Main Menu -->
-        <div id="menu-screen" class="screen active p-6 space-y-4">
-            <div class="text-center mb-8">
-                <div class="text-6xl mb-4">⚡</div>
-                <h2 class="text-2xl font-bold text-gray-800 mb-2">Тест по электробезопасности</h2>
-                <p class="text-gray-600">ЭБ 1365.2 (IV группа до и выше 1000 В)</p>
+        <div id="menu-screen" class="screen active w-full max-w-4xl mx-auto p-4 sm:p-6 lg:p-8">
+            <div class="text-center mb-6 sm:mb-8">
+                <div class="text-5xl sm:text-6xl mb-3 sm:mb-4">⚡</div>
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100 mb-2">Тест по электробезопасности</h2>
+                <p class="text-sm sm:text-base text-gray-600 dark:text-gray-300">ЭБ 1365.2 (IV группа до и выше 1000 В)</p>
             </div>
 
-            <button onclick="startRandomTicket()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-2xl shadow-lg transition-colors text-lg flex items-center justify-center gap-3">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                </svg>
-                Случайный билет
-            </button>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+                <button onclick="startRandomTicket()" class="w-full min-h-[3.5rem] bg-blue-600 hover:bg-blue-700 dark:bg-blue-800 dark:hover:bg-blue-700 text-white font-bold py-4 px-5 sm:px-6 rounded-2xl shadow-lg transition-colors text-base sm:text-lg flex items-center justify-center gap-3">
+                    <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    Случайный билет
+                </button>
 
-            <button onclick="startExam()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-6 rounded-2xl shadow-lg transition-colors text-lg flex items-center justify-center gap-3">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-                Экзамен (20 вопросов)
-            </button>
+                <button onclick="startExam()" class="w-full min-h-[3.5rem] bg-blue-600 hover:bg-blue-700 dark:bg-blue-800 dark:hover:bg-blue-700 text-white font-bold py-4 px-5 sm:px-6 rounded-2xl shadow-lg transition-colors text-base sm:text-lg flex items-center justify-center gap-3">
+                    <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Экзамен (10 вопросов)
+                </button>
 
-            <button onclick="showTicketSelect()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-4 px-6 rounded-2xl shadow-lg transition-colors text-lg flex items-center justify-center gap-3">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
-                </svg>
-                Выбрать билет
-            </button>
+                <button onclick="startMarathon()" class="w-full min-h-[3.5rem] bg-blue-600 hover:bg-blue-700 dark:bg-blue-800 dark:hover:bg-blue-700 text-white font-bold py-4 px-5 sm:px-6 rounded-2xl shadow-lg transition-colors text-base sm:text-lg flex items-center justify-center gap-3">
+                    <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-11l2.286 6.857L20.728 15H14.91l-2.286-6.857L12 3z"/>
+                    </svg>
+                    Марафон
+                </button>
 
-            <div class="mt-8 p-4 bg-blue-50 rounded-2xl">
-                <h3 class="font-bold text-blue-800 mb-2">📊 Информация:</h3>
-                <div class="grid grid-cols-2 gap-2 text-sm text-gray-700">
+                <button onclick="showTicketSelect()" class="w-full min-h-[3.5rem] bg-blue-100 hover:bg-blue-200 dark:bg-blue-900 dark:hover:bg-blue-800 text-blue-800 dark:text-blue-100 font-bold py-4 px-5 sm:px-6 rounded-2xl shadow-lg transition-colors text-base sm:text-lg flex items-center justify-center gap-3">
+                    <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+                    </svg>
+                    Выбрать билет
+                </button>
+            </div>
+
+            <div class="mt-6 sm:mt-8 p-4 bg-blue-50 dark:bg-blue-950/40 rounded-2xl">
+                <h3 class="font-bold text-blue-800 dark:text-blue-200 mb-2">📊 Информация:</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm text-gray-700 dark:text-gray-300">
                     <div>Вопросов: <b id="total-qs-count">0</b></div>
                     <div>Билетов: <b>60</b></div>
                     <div>В билете: <b>10</b></div>
@@ -117,38 +256,38 @@
         </div>
 
         <!-- Screen: Ticket Select -->
-        <div id="ticket-screen" class="screen p-4">
-            <h2 class="text-xl font-bold text-gray-800 mb-4">Выберите билет</h2>
-            <div class="grid grid-cols-5 gap-2" id="ticket-grid"></div>
+        <div id="ticket-screen" class="screen w-full max-w-4xl mx-auto p-4 sm:p-6 lg:p-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4 sm:mb-6">Выберите билет</h2>
+            <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2 sm:gap-2.5" id="ticket-grid"></div>
         </div>
 
         <!-- Screen: Quiz -->
-        <div id="quiz-screen" class="screen">
-            <div id="question-card" class="p-4 fade-in">
-                <h2 id="question-text" class="text-lg font-semibold text-gray-800 mb-5 leading-snug"></h2>
-                <div id="options-container" class="space-y-3"></div>
+        <div id="quiz-screen" class="screen flex-1 w-full max-w-3xl mx-auto">
+            <div id="question-card" class="p-4 sm:p-6 lg:p-8 fade-in w-full">
+                <h2 id="question-text" class="text-lg sm:text-xl lg:text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-5 sm:mb-6 leading-snug"></h2>
+                <div id="options-container" class="space-y-3 sm:space-y-4"></div>
             </div>
         </div>
 
         <!-- Screen: Result -->
-        <div id="result-screen" class="screen items-center justify-center p-8 text-center fade-in">
-            <div class="text-6xl mb-4" id="result-emoji">🎉</div>
-            <h2 class="text-2xl font-bold text-gray-800 mb-2" id="result-title">Тест завершен!</h2>
-            <p class="text-gray-600 mb-6">Ваш результат:</p>
-            <div class="text-5xl font-bold text-blue-600 mb-8">
+        <div id="result-screen" class="screen flex-1 w-full max-w-3xl mx-auto items-center justify-center p-5 sm:p-8 text-center fade-in">
+            <div class="text-5xl sm:text-6xl mb-4" id="result-emoji">🎉</div>
+            <h2 class="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100 mb-2" id="result-title">Тест завершен!</h2>
+            <p class="text-sm sm:text-base text-gray-600 dark:text-gray-300 mb-6">Ваш результат:</p>
+            <div class="text-4xl sm:text-5xl font-bold text-blue-600 dark:text-blue-300 mb-8">
                 <span id="score">0</span> / <span id="total">0</span>
             </div>
             <div class="w-full max-w-sm mb-8 space-y-2">
-                <div class="flex justify-between p-3 bg-green-50 rounded-lg">
-                    <span class="text-green-800">Правильных:</span>
-                    <span class="font-bold text-green-800" id="correct-count">0</span>
+                <div class="flex justify-between p-3 bg-green-50 dark:bg-green-900/30 rounded-lg">
+                    <span class="text-green-800 dark:text-green-300">Правильных:</span>
+                    <span class="font-bold text-green-800 dark:text-green-300" id="correct-count">0</span>
                 </div>
-                <div class="flex justify-between p-3 bg-red-50 rounded-lg">
-                    <span class="text-red-800">Ошибок:</span>
-                    <span class="font-bold text-red-800" id="wrong-count">0</span>
+                <div class="flex justify-between p-3 bg-red-50 dark:bg-red-900/30 rounded-lg">
+                    <span class="text-red-800 dark:text-red-300">Ошибок:</span>
+                    <span class="font-bold text-red-800 dark:text-red-300" id="wrong-count">0</span>
                 </div>
             </div>
-            <button onclick="showMenu()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg transition-colors">
+            <button onclick="showMenu()" class="w-full max-w-sm bg-blue-600 hover:bg-blue-700 dark:bg-blue-800 dark:hover:bg-blue-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg transition-colors text-base sm:text-lg">
                 В главное меню
             </button>
         </div>
@@ -156,10 +295,12 @@
     </main>
 
     <!-- Footer -->
-    <footer id="quiz-footer" class="p-4 border-t border-gray-200 bg-white hidden">
-        <button id="next-btn" class="hidden w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg transition-colors text-lg">
-            Следующий вопрос
-        </button>
+    <footer id="quiz-footer" class="p-4 sm:px-6 lg:px-8 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hidden">
+        <div class="max-w-3xl mx-auto">
+            <button id="next-btn" class="hidden w-full bg-blue-600 hover:bg-blue-700 dark:bg-blue-800 dark:hover:bg-blue-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg transition-colors text-base sm:text-lg">
+                Следующий вопрос
+            </button>
+        </div>
     </footer>
 
     <script>
@@ -12302,6 +12443,13 @@
         let wrongAnswers = [];
         let answered = false;
 
+        // === МАРАФОН ===
+        let marathonMode = false;
+        let marathonCorrectCount = 0;
+        let marathonWrongCount = 0;
+        let marathonCorrectSet = new Set();
+        let marathonSkipIncrement = false;
+
         // === DOM элементы ===
         const screens = {
             menu: document.getElementById('menu-screen'),
@@ -12319,9 +12467,53 @@
         const quizFooter = document.getElementById('quiz-footer');
         const subtitle = document.getElementById('subtitle');
         const totalQsCount = document.getElementById('total-qs-count');
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 
         // Инициализация счетчика вопросов в меню
         totalQsCount.textContent = allQuestions.length;
+
+        // === ТЕМА ОФОРМЛЕНИЯ ===
+        function updateThemeUi(isDark) {
+            const label = isDark ? 'Включить светлую тему' : 'Включить тёмную тему';
+            themeToggle.setAttribute('aria-label', label);
+            themeToggle.setAttribute('title', label);
+            if (themeColorMeta) themeColorMeta.setAttribute('content', isDark ? '#111827' : '#2563eb');
+        }
+
+        function setTheme(isDark, persist = true) {
+            document.documentElement.classList.toggle('dark', isDark);
+            document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+            if (persist) {
+                try {
+                    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+                } catch (e) {}
+            }
+            updateThemeUi(isDark);
+        }
+
+        updateThemeUi(document.documentElement.classList.contains('dark'));
+
+        themeToggle.addEventListener('click', () => {
+            setTheme(!document.documentElement.classList.contains('dark'));
+        });
+
+        // Следим за системной темой, пока пользователь не выбрал свою
+        if (window.matchMedia) {
+            const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+            const handleSystemTheme = (event) => {
+                let hasSavedTheme = false;
+                try {
+                    hasSavedTheme = !!localStorage.getItem('theme');
+                } catch (e) {}
+                if (!hasSavedTheme) setTheme(event.matches, false);
+            };
+            if (colorSchemeQuery.addEventListener) {
+                colorSchemeQuery.addEventListener('change', handleSystemTheme);
+            } else if (colorSchemeQuery.addListener) {
+                colorSchemeQuery.addListener(handleSystemTheme);
+            }
+        }
 
         // === ФУНКЦИИ УПРАВЛЕНИЯ ЭКРАНАМИ ===
         function showScreen(name) {
@@ -12358,6 +12550,12 @@
 
         function startTicket(num) {
             if (!checkDatabase()) return;
+            // Сброс состояния марафона при вход в обычный режим
+            marathonMode = false;
+            marathonCorrectCount = 0;
+            marathonWrongCount = 0;
+            marathonCorrectSet.clear();
+            marathonSkipIncrement = false;
             currentQuestions = allQuestions.filter(q => q.ticket === num);
             shuffleArray(currentQuestions);
             subtitle.textContent = 'Билет №' + num;
@@ -12366,13 +12564,33 @@
 
         function startExam() {
             if (!checkDatabase()) return;
+            // Сброс состояния марафона при вход в обычный режим
+            marathonMode = false;
+            marathonCorrectCount = 0;
+            marathonWrongCount = 0;
+            marathonCorrectSet.clear();
+            marathonSkipIncrement = false;
             currentQuestions = [];
             const allShuffled = [...allQuestions];
             shuffleArray(allShuffled);
-            for (let i = 0; i < 20 && i < allShuffled.length; i++) {
+            for (let i = 0; i < 10 && i < allShuffled.length; i++) {
                 currentQuestions.push(allShuffled[i]);
             }
-            subtitle.textContent = 'Экзамен (20 вопросов)';
+            subtitle.textContent = 'Экзамен (10 вопросов)';
+            startQuiz();
+        }
+
+        function startMarathon() {
+            if (!checkDatabase()) return;
+            marathonMode = true;
+            marathonCorrectCount = 0;
+            marathonWrongCount = 0;
+            marathonCorrectSet.clear();
+            marathonSkipIncrement = false;
+            currentQuestions = [...allQuestions];
+            shuffleArray(currentQuestions);
+            currentQuestion = 0;
+            subtitle.textContent = 'Марафон';
             startQuiz();
         }
 
@@ -12383,7 +12601,7 @@
             grid.innerHTML = '';
             for (let i = 1; i <= 60; i++) {
                 const btn = document.createElement('button');
-                btn.className = 'ticket-btn p-3 bg-blue-100 hover:bg-blue-200 text-blue-800 font-bold rounded-xl text-center';
+                btn.className = 'ticket-btn p-3 bg-blue-100 hover:bg-blue-200 dark:bg-blue-900 dark:hover:bg-blue-800 text-blue-800 dark:text-blue-100 font-bold rounded-xl text-center text-base sm:text-lg flex items-center justify-center min-h-[3rem]';
                 btn.textContent = i;
                 btn.onclick = () => startTicket(i);
                 grid.appendChild(btn);
@@ -12394,6 +12612,7 @@
             currentQuestion = 0;
             score = 0;
             wrongAnswers = [];
+            marathonSkipIncrement = false;
             showScreen('quiz');
             loadQuestion();
         }
@@ -12411,14 +12630,19 @@
 
             const q = currentQuestions[currentQuestion];
             questionText.textContent = q.question;
-            
-            const progress = ((currentQuestion + 1) / currentQuestions.length) * 100;
-            progressBar.style.width = progress + '%';
-            progressText.textContent = (currentQuestion + 1) + '/' + currentQuestions.length;
+
+            if (marathonMode) {
+                progressText.textContent = marathonCorrectCount + '/' + allQuestions.length;
+                progressBar.style.width = (marathonCorrectCount / allQuestions.length) * 100 + '%';
+            } else {
+                const progress = ((currentQuestion + 1) / currentQuestions.length) * 100;
+                progressBar.style.width = progress + '%';
+                progressText.textContent = (currentQuestion + 1) + '/' + currentQuestions.length;
+            }
 
             q.options.forEach((opt, index) => {
                 const btn = document.createElement('button');
-                btn.className = 'option-btn w-full text-left p-4 rounded-xl bg-white text-gray-700 font-medium text-base shadow-sm';
+                btn.className = 'option-btn w-full text-left p-4 rounded-xl bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 dark:hover:bg-gray-700 font-medium text-base sm:text-lg shadow-sm leading-snug';
                 // ИСПРАВЛЕНИЕ: opt.text вместо opt
                 btn.textContent = opt.text; 
                 btn.onclick = () => checkAnswer(index, btn);
@@ -12449,51 +12673,103 @@
 
             if (!isCorrect) {
                 selectedBtn.classList.add('wrong');
-                wrongAnswers.push({
-                    question: q.question,
-                    selected: selectedIndex,
-                    correct: q.correct,
-                    options: q.options
-                });
+                if (marathonMode) {
+                    marathonWrongCount++;
+                    const movedQuestion = currentQuestions.splice(currentQuestion, 1)[0];
+                    currentQuestions.push(movedQuestion);
+                    marathonSkipIncrement = true;
+                } else {
+                    wrongAnswers.push({
+                        question: q.question,
+                        selected: selectedIndex,
+                        correct: q.correct,
+                        options: q.options
+                    });
+                }
             } else {
-                score++;
+                if (marathonMode) {
+                    if (!marathonCorrectSet.has(q)) {
+                        marathonCorrectSet.add(q);
+                        marathonCorrectCount++;
+                    }
+                } else {
+                    score++;
+                }
             }
 
-            if (currentQuestion < currentQuestions.length - 1) {
-                nextBtn.textContent = 'Следующий вопрос';
+            if (marathonMode) {
+                progressText.textContent = marathonCorrectCount + '/' + allQuestions.length;
+                progressBar.style.width = (marathonCorrectCount / allQuestions.length) * 100 + '%';
+                nextBtn.textContent = marathonCorrectCount >= allQuestions.length ? 'Завершить тест' : 'Следующий вопрос';
             } else {
-                nextBtn.textContent = 'Завершить тест';
+                if (currentQuestion < currentQuestions.length - 1) {
+                    nextBtn.textContent = 'Следующий вопрос';
+                } else {
+                    nextBtn.textContent = 'Завершить тест';
+                }
             }
             nextBtn.classList.remove('hidden');
         }
 
         nextBtn.onclick = () => {
-            currentQuestion++;
-            if (currentQuestion < currentQuestions.length) {
-                loadQuestion();
+            if (marathonMode) {
+                if (marathonCorrectCount >= allQuestions.length) {
+                    showResults();
+                    return;
+                }
+                if (marathonSkipIncrement) {
+                    marathonSkipIncrement = false;
+                    loadQuestion();
+                } else {
+                    currentQuestion++;
+                    if (currentQuestion < currentQuestions.length) {
+                        loadQuestion();
+                    } else {
+                        if (marathonCorrectCount >= allQuestions.length) {
+                            showResults();
+                        } else {
+                            currentQuestion = 0;
+                            loadQuestion();
+                        }
+                    }
+                }
             } else {
-                showResults();
+                if (currentQuestion >= currentQuestions.length - 1) {
+                    showResults();
+                } else {
+                    currentQuestion++;
+                    loadQuestion();
+                }
             }
         };
 
         function showResults() {
             showScreen('result');
             
-            document.getElementById('score').textContent = score;
-            document.getElementById('total').textContent = currentQuestions.length;
-            document.getElementById('correct-count').textContent = score;
-            document.getElementById('wrong-count').textContent = currentQuestions.length - score;
-            
-            const percentage = (score / currentQuestions.length) * 100;
-            document.getElementById('result-emoji').textContent = 
-                percentage >= 90 ? '🎉' : 
-                percentage >= 70 ? '👍' : 
-                percentage >= 50 ? '😐' : '⚠️';
-            
-            document.getElementById('result-title').textContent = 
-                percentage >= 90 ? 'Отлично!' : 
-                percentage >= 70 ? 'Хороший результат!' : 
-                percentage >= 50 ? 'Можно лучше' : 'Нужно подготовиться';
+            if (marathonMode) {
+                document.getElementById('score').textContent = 600;
+                document.getElementById('total').textContent = 600;
+                document.getElementById('correct-count').textContent = 600;
+                document.getElementById('wrong-count').textContent = marathonWrongCount;
+                document.getElementById('result-title').textContent = 'Марафон завершён!';
+                document.getElementById('result-emoji').textContent = '🎉';
+            } else {
+                document.getElementById('score').textContent = score;
+                document.getElementById('total').textContent = currentQuestions.length;
+                document.getElementById('correct-count').textContent = score;
+                document.getElementById('wrong-count').textContent = currentQuestions.length - score;
+                
+                const percentage = (score / currentQuestions.length) * 100;
+                document.getElementById('result-emoji').textContent = 
+                    percentage >= 90 ? '🎉' : 
+                    percentage >= 70 ? '👍' : 
+                    percentage >= 50 ? '😐' : '⚠️';
+                
+                document.getElementById('result-title').textContent = 
+                    percentage >= 90 ? 'Отлично!' : 
+                    percentage >= 70 ? 'Хороший результат!' : 
+                    percentage >= 50 ? 'Можно лучше' : 'Нужно подготовиться';
+            }
         }
 
         // === УТИЛИТЫ ===
@@ -12517,3 +12793,4 @@
     </script>
 </body>
 </html>
+Exibindo index.html…
