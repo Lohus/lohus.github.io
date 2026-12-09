@@ -1,6 +1,3 @@
-
-index.html
-100%
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -17,7 +14,7 @@ index.html
                 document.documentElement.classList.toggle('dark', isDark);
                 document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
                 const meta = document.querySelector('meta[name="theme-color"]');
-                if (meta) meta.setAttribute('content', isDark ? '#1e3a8a' : '#2563eb');
+                if (meta) meta.setAttribute('content', isDark ? '#1e1e1e' : '#2563eb');
             } catch (e) {}
         })();
     </script>
@@ -73,7 +70,25 @@ index.html
             color-scheme: light;
         }
         html.dark {
-            background-color: #0b1220;
+            /* Палитра стандартной тёмной темы VS Code (Dark+ / Default Dark Modern) */
+            --vs-bg: #1e1e1e;          /* editor.background */
+            --vs-bg-soft: #252526;     /* sideBar.background */
+            --vs-bg-raised: #2d2d30;   /* list.hoverBackground */
+            --vs-border: #3c3c3c;      /* panel.border */
+            --vs-text: #d4d4d4;        /* editor.foreground */
+            --vs-text-dim: #9da0a6;    /* описание, второстепенный текст */
+            --vs-accent: #0e639c;      /* button.background */
+            --vs-accent-hover: #1177bb;/* hover */
+            --vs-accent-active: #00568f;
+            --vs-blue-link: #4fa3d1;
+            --vs-green: #4ec9b0;       /* цвет строк кода в VS Code */
+            --vs-green-dark: #2b6a5f;
+            --vs-red: #f48771;
+            --vs-red-dark: #6e3030;
+            --vs-yellow: #d7ba7d;
+
+            background-color: var(--vs-bg);
+            color: var(--vs-text);
             color-scheme: dark;
         }
         body {
@@ -118,14 +133,117 @@ index.html
             border-color: #374151;
         }
         html.dark .option-btn.correct {
-            background-color: #064e3b !important;
-            border-color: #10b981 !important;
-            color: #d1fae5 !important;
+            background-color: var(--vs-green-dark) !important;
+            border-color: var(--vs-green) !important;
+            color: #d4f4ec !important;
         }
         html.dark .option-btn.wrong {
-            background-color: #7f1d1d !important;
-            border-color: #ef4444 !important;
-            color: #fecaca !important;
+            background-color: var(--vs-red-dark) !important;
+            border-color: var(--vs-red) !important;
+            color: #ffd7cf !important;
+        }
+
+        /* === ТЁМНАЯ ТЕМА В СТИЛЕ VS CODE (перекрашивает Tailwind-классы dark:*) === */
+        html.dark body { background-color: var(--vs-bg) !important; }
+        html.dark .bg-white { background-color: var(--vs-bg) !important; }
+        html.dark .bg-gray-50 { background-color: var(--vs-bg-soft) !important; }
+        html.dark .bg-gray-100,
+        html.dark .bg-gray-200 { background-color: var(--vs-bg-raised) !important; }
+        html.dark [class*="dark:bg-gray-900"] { background-color: var(--vs-bg) !important; }
+        html.dark header.app-header { background-color: var(--vs-bg-soft) !important; border-bottom: 1px solid var(--vs-border); }
+        html.dark footer#quiz-footer { background-color: var(--vs-bg) !important; border-top-color: var(--vs-border) !important; }
+        html.dark header .text-white,
+        html.dark header h1 { color: var(--vs-text) !important; }
+        html.dark header #subtitle,
+        html.dark header .text-blue-100 { color: var(--vs-text-dim) !important; }
+        html.dark header #progress-text { color: var(--vs-blue-link) !important; }
+        html.dark header button:hover { background-color: var(--vs-bg-raised) !important; }
+        html.dark #theme-toggle svg { color: var(--vs-yellow); }
+        html.dark #back-btn svg { color: var(--vs-text); }
+        html.dark #progress-bar-container { background-color: var(--vs-bg-raised) !important; }
+        html.dark #progress-bar { background-color: var(--vs-accent-hover) !important; }
+        html.dark h1, html.dark h2, html.dark h3,
+        html.dark .text-gray-800, html.dark .text-gray-900 { color: var(--vs-text) !important; }
+        html.dark .text-gray-600, html.dark .text-gray-500, html.dark .text-gray-700 { color: var(--vs-text-dim) !important; }
+        html.dark .text-blue-600, html.dark .text-blue-800 { color: var(--vs-blue-link) !important; }
+        html.dark .text-blue-300 { color: #7ac0e8 !important; }
+        html.dark .border-gray-200, html.dark .border-gray-300 { border-color: var(--vs-border) !important; }
+        html.dark .bg-blue-50 { background-color: #252526 !important; border: 1px solid var(--vs-border); }
+        html.dark .bg-green-50 { background-color: var(--vs-green-dark) !important; }
+        html.dark .bg-red-50 { background-color: var(--vs-red-dark) !important; }
+        html.dark .text-green-800, html.dark .text-green-300 { color: #b8e6dc !important; }
+        html.dark .text-red-800, html.dark .text-red-300 { color: #ffc9bf !important; }
+        html.dark .ticket-btn { background-color: var(--vs-bg-soft) !important; color: var(--vs-text) !important; border: 1px solid var(--vs-border) !important; }
+        html.dark .ticket-btn:hover { background-color: var(--vs-bg-raised) !important; border-color: var(--vs-accent-hover) !important; }
+        html.dark .option-btn { background-color: var(--vs-bg-soft) !important; color: var(--vs-text) !important; border-color: var(--vs-border) !important; }
+        html.dark .option-btn:hover:not(.disabled) { background-color: var(--vs-bg-raised) !important; border-color: var(--vs-accent-hover) !important; }
+
+        /* === ЕДИНЫЙ СТИЛЬ КНОПОК ГЛАВНОГО МЕНЮ (светлая и тёмная тема) === */
+        .menu-action-btn {
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 1.0625rem;
+            letter-spacing: 0.01em;
+            color: #ffffff;
+            background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+            border: 1px solid #1d4ed8;
+            border-radius: 1rem;
+            box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.55);
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease,
+                        background 0.18s ease, border-color 0.18s ease, filter 0.18s ease;
+        }
+        .menu-action-btn:hover {
+            background: linear-gradient(180deg, #2f74e0 0%, #1d4ed8 100%);
+            box-shadow: 0 10px 22px -8px rgba(37, 99, 235, 0.65);
+            transform: translateY(-2px);
+        }
+        .menu-action-btn:active {
+            background: linear-gradient(180deg, #1e40af 0%, #1e3a8a 100%);
+            box-shadow: 0 3px 8px -4px rgba(37, 99, 235, 0.6);
+            transform: translateY(0) scale(0.98);
+        }
+        .menu-action-btn:focus-visible {
+            outline: 3px solid #93c5fd;
+            outline-offset: 2px;
+        }
+        html.dark .menu-action-btn {
+            color: #ffffff;
+            background: linear-gradient(180deg, #1177bb 0%, #0e639c 100%);
+            border: 1px solid #0a4d78;
+            box-shadow: 0 6px 16px -6px rgba(14, 99, 156, 0.6);
+        }
+        html.dark .menu-action-btn:hover {
+            background: linear-gradient(180deg, #1c8ad0 0%, #1177bb 100%);
+            box-shadow: 0 10px 22px -8px rgba(17, 119, 187, 0.7);
+        }
+        html.dark .menu-action-btn:active {
+            background: linear-gradient(180deg, #0e639c 0%, #00568f 100%);
+        }
+        html.dark .menu-action-btn:focus-visible {
+            outline-color: #4fa3d1;
+        }
+        @media (hover: none) {
+            .menu-action-btn:hover { transform: none; }
+        }
+
+        /* === БЛОК «ИНФОРМАЦИЯ»: всегда закреплён в самом низу главного меню === */
+        #menu-screen {
+            padding-bottom: 11rem !important;
+        }
+        .info-block {
+            position: fixed;
+            bottom: calc(1rem + env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 2rem);
+            max-width: 56rem; /* ~ max-w-4xl */
+            z-index: 20;
+        }
+        html.dark .info-block {
+            background-color: var(--vs-bg-soft) !important;
+            border: 1px solid var(--vs-border);
+            box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.7);
         }
 
         /* Эффект наведения только на устройствах с мышью */
@@ -215,28 +333,28 @@ index.html
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-                <button onclick="startRandomTicket()" class="w-full min-h-[3.5rem] bg-blue-600 hover:bg-blue-700 dark:bg-blue-800 dark:hover:bg-blue-700 text-white font-bold py-4 px-5 sm:px-6 rounded-2xl shadow-lg transition-colors text-base sm:text-lg flex items-center justify-center gap-3">
+                <button onclick="startRandomTicket()" class="menu-action-btn w-full min-h-[3.5rem] py-4 px-5 sm:px-6 flex items-center justify-center gap-3">
                     <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                     </svg>
                     Случайный билет
                 </button>
 
-                <button onclick="startExam()" class="w-full min-h-[3.5rem] bg-blue-600 hover:bg-blue-700 dark:bg-blue-800 dark:hover:bg-blue-700 text-white font-bold py-4 px-5 sm:px-6 rounded-2xl shadow-lg transition-colors text-base sm:text-lg flex items-center justify-center gap-3">
+                <button onclick="startExam()" class="menu-action-btn w-full min-h-[3.5rem] py-4 px-5 sm:px-6 flex items-center justify-center gap-3">
                     <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     Экзамен (10 вопросов)
                 </button>
 
-                <button onclick="startMarathon()" class="w-full min-h-[3.5rem] bg-blue-600 hover:bg-blue-700 dark:bg-blue-800 dark:hover:bg-blue-700 text-white font-bold py-4 px-5 sm:px-6 rounded-2xl shadow-lg transition-colors text-base sm:text-lg flex items-center justify-center gap-3">
+                <button onclick="startMarathon()" class="menu-action-btn w-full min-h-[3.5rem] py-4 px-5 sm:px-6 flex items-center justify-center gap-3">
                     <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-11l2.286 6.857L20.728 15H14.91l-2.286-6.857L12 3z"/>
                     </svg>
                     Марафон
                 </button>
 
-                <button onclick="showTicketSelect()" class="w-full min-h-[3.5rem] bg-blue-100 hover:bg-blue-200 dark:bg-blue-900 dark:hover:bg-blue-800 text-blue-800 dark:text-blue-100 font-bold py-4 px-5 sm:px-6 rounded-2xl shadow-lg transition-colors text-base sm:text-lg flex items-center justify-center gap-3">
+                <button onclick="showTicketSelect()" class="menu-action-btn w-full min-h-[3.5rem] py-4 px-5 sm:px-6 flex items-center justify-center gap-3">
                     <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
                     </svg>
@@ -244,7 +362,7 @@ index.html
                 </button>
             </div>
 
-            <div class="mt-6 sm:mt-8 p-4 bg-blue-50 dark:bg-blue-950/40 rounded-2xl">
+            <div id="menu-info" class="info-block mt-6 sm:mt-8 p-4 bg-blue-50 dark:bg-blue-950/40 rounded-2xl">
                 <h3 class="font-bold text-blue-800 dark:text-blue-200 mb-2">📊 Информация:</h3>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm text-gray-700 dark:text-gray-300">
                     <div>Вопросов: <b id="total-qs-count">0</b></div>
@@ -12457,6 +12575,7 @@ index.html
             quiz: document.getElementById('quiz-screen'),
             result: document.getElementById('result-screen'),
         };
+        const menuInfoBlock = document.getElementById('menu-info');
         const questionText = document.getElementById('question-text');
         const optionsContainer = document.getElementById('options-container');
         const nextBtn = document.getElementById('next-btn');
@@ -12478,7 +12597,7 @@ index.html
             const label = isDark ? 'Включить светлую тему' : 'Включить тёмную тему';
             themeToggle.setAttribute('aria-label', label);
             themeToggle.setAttribute('title', label);
-            if (themeColorMeta) themeColorMeta.setAttribute('content', isDark ? '#111827' : '#2563eb');
+            if (themeColorMeta) themeColorMeta.setAttribute('content', isDark ? '#1e1e1e' : '#2563eb');
         }
 
         function setTheme(isDark, persist = true) {
@@ -12523,6 +12642,8 @@ index.html
             backBtn.classList.toggle('hidden', name === 'menu');
             quizFooter.classList.toggle('hidden', name !== 'quiz');
             progressBarContainer.classList.toggle('hidden', name !== 'quiz');
+            // Блок «Информация» зафиксирован внизу только на главном экране
+            if (menuInfoBlock) menuInfoBlock.style.display = (name === 'menu') ? '' : 'none';
             
             // Прокрутка вверх при смене экрана
             window.scrollTo(0, 0);
@@ -12793,4 +12914,3 @@ index.html
     </script>
 </body>
 </html>
-Exibindo index.html…
